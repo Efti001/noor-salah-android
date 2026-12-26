@@ -12,6 +12,7 @@ import com.noorsalah.app.engine.QiblaCalculator
 import com.noorsalah.app.engine.WeeklyReflectionEngine
 import com.noorsalah.app.sensors.LocationHelper
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -134,5 +135,21 @@ class EngineUnitTests {
         assertEquals("Toronto, Canada", parsed.settings?.locationLabel)
         assertEquals(AdhanSound.MADINAH, parsed.settings?.adhanSound)
         assertEquals(5_000L, parsed.settings?.settingsUpdatedAt)
+    }
+
+    @Test
+    fun futurePrayerGuardBlocksUpcomingTodayAndFutureDates() {
+        val today = LocalDate.of(2026, 12, 26)
+        val now = LocalTime.of(15, 0) // 3:00 PM
+
+        // Past date is always loggable
+        assertFalse(PrayerTimeCalculator.isFuturePrayer(today.minusDays(1), LocalTime.of(20, 0), today, now))
+        // Today's prayer that already started is loggable
+        assertFalse(PrayerTimeCalculator.isFuturePrayer(today, LocalTime.of(12, 5), today, now))
+        assertFalse(PrayerTimeCalculator.isFuturePrayer(today, LocalTime.of(15, 0), today, now))
+        // Today's prayer that hasn't entered yet is blocked
+        assertTrue(PrayerTimeCalculator.isFuturePrayer(today, LocalTime.of(16, 35), today, now))
+        // Any future date is blocked
+        assertTrue(PrayerTimeCalculator.isFuturePrayer(today.plusDays(1), LocalTime.of(5, 30), today, now))
     }
 }

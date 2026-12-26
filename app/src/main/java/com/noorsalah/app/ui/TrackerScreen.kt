@@ -41,6 +41,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -188,11 +189,18 @@ private fun WeeklySection(
                     )
                     state.weekDates.forEach { date ->
                         val status = state.weekLogs[date]?.get(prayer) ?: PrayerStatus.UNLOGGED
-                        val dotColor = when (status) {
-                            PrayerStatus.ON_TIME -> MaterialTheme.colorScheme.primary
-                            PrayerStatus.LATE -> WarmGold
-                            PrayerStatus.MISSED -> SoftCoral
-                            PrayerStatus.UNLOGGED -> MaterialTheme.colorScheme.surfaceVariant
+                        val isFuture = PrayerTimeCalculator.isFuturePrayer(
+                            date = date,
+                            prayerTime = state.todayTimes.timeFor(prayer),
+                            today = state.today,
+                            now = state.currentTime
+                        )
+                        val dotColor = when {
+                            isFuture -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
+                            status == PrayerStatus.ON_TIME -> MaterialTheme.colorScheme.primary
+                            status == PrayerStatus.LATE -> WarmGold
+                            status == PrayerStatus.MISSED -> SoftCoral
+                            else -> MaterialTheme.colorScheme.surfaceVariant
                         }
                         Box(
                             modifier = Modifier.weight(1f),
@@ -519,7 +527,7 @@ private fun SelectedDayCard(
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = if (date.isAfter(state.today)) "Upcoming date · Tap to pre-check times" else "Tap any prayer to update status",
+                        text = if (date.isAfter(state.today)) "Future date · View times only (cannot log ahead)" else "Tap any prayer to update status",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -534,28 +542,38 @@ private fun SelectedDayCard(
 
             dayTimes.orderedEntries().forEach { (prayer, time) ->
                 val status = dayLogs[prayer] ?: PrayerStatus.UNLOGGED
-                val dotColor = when (status) {
-                    PrayerStatus.ON_TIME -> MaterialTheme.colorScheme.primary
-                    PrayerStatus.LATE -> WarmGold
-                    PrayerStatus.MISSED -> SoftCoral
-                    PrayerStatus.UNLOGGED -> MaterialTheme.colorScheme.surfaceVariant
+                val isFuture = PrayerTimeCalculator.isFuturePrayer(
+                    date = date,
+                    prayerTime = time,
+                    today = state.today,
+                    now = state.currentTime
+                )
+                val dotColor = when {
+                    isFuture -> MaterialTheme.colorScheme.surfaceVariant
+                    status == PrayerStatus.ON_TIME -> MaterialTheme.colorScheme.primary
+                    status == PrayerStatus.LATE -> WarmGold
+                    status == PrayerStatus.MISSED -> SoftCoral
+                    else -> MaterialTheme.colorScheme.surfaceVariant
                 }
-                val symbol = when (status) {
-                    PrayerStatus.ON_TIME -> "✓"
-                    PrayerStatus.LATE -> "◔"
-                    PrayerStatus.MISSED -> "✕"
-                    PrayerStatus.UNLOGGED -> "○"
+                val symbol = when {
+                    isFuture -> "◷"
+                    status == PrayerStatus.ON_TIME -> "✓"
+                    status == PrayerStatus.LATE -> "◔"
+                    status == PrayerStatus.MISSED -> "✕"
+                    else -> "○"
                 }
-                val symbolColor = if (status == PrayerStatus.UNLOGGED) {
+                val symbolColor = if (isFuture || status == PrayerStatus.UNLOGGED) {
                     MaterialTheme.colorScheme.onSurfaceVariant
                 } else {
                     Color.White
                 }
+                val statusText = if (isFuture) "Upcoming" else status.label
 
                 HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .alpha(if (isFuture) 0.55f else 1f)
                         .clip(RoundedCornerShape(10.dp))
                         .clickable { onCyclePrayer(prayer) }
                         .padding(vertical = 6.dp, horizontal = 4.dp),
@@ -595,10 +613,10 @@ private fun SelectedDayCard(
                     }
 
                     Text(
-                        text = status.label,
+                        text = statusText,
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.SemiBold,
-                        color = if (status == PrayerStatus.UNLOGGED) MaterialTheme.colorScheme.onSurfaceVariant else dotColor
+                        color = if (isFuture || status == PrayerStatus.UNLOGGED) MaterialTheme.colorScheme.onSurfaceVariant else dotColor
                     )
                 }
             }

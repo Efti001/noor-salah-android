@@ -47,6 +47,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontStyle
@@ -58,6 +59,7 @@ import com.noorsalah.app.data.AsrSchool
 import com.noorsalah.app.data.CalculationMethod
 import com.noorsalah.app.data.PrayerName
 import com.noorsalah.app.data.PrayerStatus
+import com.noorsalah.app.engine.PrayerTimeCalculator
 import com.noorsalah.app.ui.theme.SoftCoral
 import com.noorsalah.app.ui.theme.WarmGold
 import java.time.format.DateTimeFormatter
@@ -322,10 +324,17 @@ fun TodayScreen(
             state.todayTimes.orderedEntries().forEach { (prayer, time) ->
                 val status = state.todayStatuses[prayer] ?: PrayerStatus.UNLOGGED
                 val adhanOn = state.settings.adhanEnabled[prayer] ?: true
+                val isFuture = PrayerTimeCalculator.isFuturePrayer(
+                    date = state.today,
+                    prayerTime = time,
+                    today = state.today,
+                    now = state.currentTime
+                )
                 PrayerRow(
                     prayer = prayer,
                     formattedTime = time.format(TIME_FORMATTER),
                     status = status,
+                    isFuture = isFuture,
                     adhanEnabled = adhanOn,
                     onClick = { onCyclePrayer(prayer) },
                     onToggleAdhan = { onToggleAdhan(prayer) }
@@ -505,27 +514,31 @@ private fun PrayerRow(
     prayer: PrayerName,
     formattedTime: String,
     status: PrayerStatus,
+    isFuture: Boolean,
     adhanEnabled: Boolean,
     onClick: () -> Unit,
     onToggleAdhan: () -> Unit
 ) {
-    val badgeColor = when (status) {
-        PrayerStatus.ON_TIME -> MaterialTheme.colorScheme.primary
-        PrayerStatus.LATE -> WarmGold
-        PrayerStatus.MISSED -> SoftCoral
-        PrayerStatus.UNLOGGED -> MaterialTheme.colorScheme.surfaceVariant
+    val badgeColor = when {
+        isFuture -> MaterialTheme.colorScheme.surfaceVariant
+        status == PrayerStatus.ON_TIME -> MaterialTheme.colorScheme.primary
+        status == PrayerStatus.LATE -> WarmGold
+        status == PrayerStatus.MISSED -> SoftCoral
+        else -> MaterialTheme.colorScheme.surfaceVariant
     }
-    val badgeTextColor = if (status == PrayerStatus.UNLOGGED) {
+    val badgeTextColor = if (isFuture || status == PrayerStatus.UNLOGGED) {
         MaterialTheme.colorScheme.onSurfaceVariant
     } else {
         Color.White
     }
-    val symbol = when (status) {
-        PrayerStatus.ON_TIME -> "✓"
-        PrayerStatus.LATE -> "◔"
-        PrayerStatus.MISSED -> "✕"
-        PrayerStatus.UNLOGGED -> "○"
+    val symbol = when {
+        isFuture -> "◷"
+        status == PrayerStatus.ON_TIME -> "✓"
+        status == PrayerStatus.LATE -> "◔"
+        status == PrayerStatus.MISSED -> "✕"
+        else -> "○"
     }
+    val statusLabel = if (isFuture) "Upcoming" else status.label
 
     Surface(
         shape = RoundedCornerShape(18.dp),
@@ -544,6 +557,7 @@ private fun PrayerRow(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Row(
+                modifier = Modifier.alpha(if (isFuture) 0.58f else 1f),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
@@ -579,7 +593,7 @@ private fun PrayerRow(
                         )
                     }
                     Text(
-                        text = "$formattedTime · ${status.label}",
+                        text = "$formattedTime · $statusLabel",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

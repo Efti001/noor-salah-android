@@ -3,6 +3,7 @@ package com.noorsalah.app.engine
 import com.noorsalah.app.data.AsrSchool
 import com.noorsalah.app.data.CalculationMethod
 import com.noorsalah.app.data.DailyPrayerTimes
+import com.noorsalah.app.data.PrayerName
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
@@ -23,6 +24,23 @@ import kotlin.math.tan
  * (Meeus / PrayTimes equations). Requires no network API.
  */
 object PrayerTimeCalculator {
+
+    /**
+     * Returns true if the given prayer on [date] has not yet begun relative to [today] and [now].
+     * Prevents logging prayers for future dates or upcoming prayers later today.
+     */
+    fun isFuturePrayer(
+        date: LocalDate,
+        prayerTime: LocalTime,
+        today: LocalDate,
+        now: LocalTime
+    ): Boolean {
+        return when {
+            date.isAfter(today) -> true
+            date.isBefore(today) -> false
+            else -> now.isBefore(prayerTime)
+        }
+    }
 
     fun calculate(
         date: LocalDate,

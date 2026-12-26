@@ -41,11 +41,13 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.YearMonth
+import java.time.format.DateTimeFormatter
 import java.time.temporal.TemporalAdjusters
 
 data class SalahUiState(
     val settings: UserSettings = UserSettings(),
     val today: LocalDate = LocalDate.now(),
+    val currentTime: LocalTime = LocalTime.now(),
     val todayTimes: DailyPrayerTimes = PrayerTimeCalculator.calculate(LocalDate.now(), 40.7128, -74.0060),
     val nextPrayer: PrayerName = PrayerName.FAJR,
     val nextPrayerTime: LocalTime = LocalTime.of(5, 30),
@@ -202,6 +204,7 @@ class SalahViewModel(application: Application) : AndroidViewModel(application) {
         return SalahUiState(
             settings = settings,
             today = today,
+            currentTime = now,
             todayTimes = todayTimes,
             nextPrayer = nextPrayer,
             nextPrayerTime = nextTime,
@@ -222,6 +225,34 @@ class SalahViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun cyclePrayerStatus(date: LocalDate, prayer: PrayerName) {
+        val state = _uiState.value
+        val zone = state.settings.resolvedZoneId()
+        val today = LocalDate.now(zone)
+        val now = LocalTime.now(zone)
+        val prayerTime = if (date == state.today) {
+            state.todayTimes.timeFor(prayer)
+        } else {
+            PrayerTimeCalculator.calculate(
+                date = date,
+                latitude = state.settings.latitude,
+                longitude = state.settings.longitude,
+                zoneId = zone,
+                method = state.settings.calculationMethod,
+                asrSchool = state.settings.asrSchool
+            ).timeFor(prayer)
+        }
+
+        if (PrayerTimeCalculator.isFuturePrayer(date, prayerTime, today, now)) {
+            val msg = if (date.isAfter(today)) {
+                "You can't log prayers for future dates."
+            } else {
+                val fmt = DateTimeFormatter.ofPattern("h:mm a")
+                "${prayer.displayName} hasn't started yet (${prayerTime.format(fmt)})."
+            }
+            showBanner(msg)
+            return
+        }
+
         val current = repo.getLogs(date, date)[date]?.get(prayer) ?: PrayerStatus.UNLOGGED
         repo.setPrayerStatus(date, prayer, current.next())
     }

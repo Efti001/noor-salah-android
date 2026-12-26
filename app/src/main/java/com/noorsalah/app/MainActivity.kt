@@ -35,6 +35,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.noorsalah.app.sensors.LocationHelper
 import com.noorsalah.app.ui.AccountSyncSheet
+import com.noorsalah.app.ui.AdhanSoundSheet
 import com.noorsalah.app.ui.LocationPickerSheet
 import com.noorsalah.app.ui.QiblaScreen
 import com.noorsalah.app.ui.SalahViewModel
@@ -62,6 +63,7 @@ private fun NoorSalahApp(viewModel: SalahViewModel = viewModel()) {
     var currentTab by remember { mutableIntStateOf(0) }
     var showLocationSheet by remember { mutableStateOf(false) }
     var showAccountSheet by remember { mutableStateOf(false) }
+    var showAdhanSoundSheet by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
 
     val permissionLauncher = rememberLauncherForActivityResult(
@@ -146,6 +148,7 @@ private fun NoorSalahApp(viewModel: SalahViewModel = viewModel()) {
                     onToggleAdhan = viewModel::toggleAdhan,
                     onOpenLocationPicker = { showLocationSheet = true },
                     onOpenAccountSync = { showAccountSheet = true },
+                    onOpenAdhanPicker = { showAdhanSoundSheet = true },
                     onTestAdhan = viewModel::sendTestAdhanNotification,
                     onNextDua = viewModel::nextDua,
                     onSelectMethod = viewModel::updateCalculationMethod,
@@ -202,6 +205,14 @@ private fun NoorSalahApp(viewModel: SalahViewModel = viewModel()) {
             onImportBackup = {
                 importBackupLauncher.launch(arrayOf("application/json", "*/*"))
             }
+        )
+    }
+
+    if (showAdhanSoundSheet) {
+        AdhanSoundSheet(
+            selectedSound = state.settings.adhanSound,
+            onSelectSound = viewModel::updateAdhanSound,
+            onDismiss = { showAdhanSoundSheet = false }
         )
     }
 }

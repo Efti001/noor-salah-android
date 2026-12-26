@@ -5,6 +5,7 @@ import android.content.Context
 import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.noorsalah.app.data.AdhanSound
 import com.noorsalah.app.data.AsrSchool
 import com.noorsalah.app.data.CalculationMethod
 import com.noorsalah.app.data.CityPreset
@@ -20,6 +21,7 @@ import com.noorsalah.app.data.WeeklyReflection
 import com.noorsalah.app.engine.PrayerTimeCalculator
 import com.noorsalah.app.engine.QiblaCalculator
 import com.noorsalah.app.engine.WeeklyReflectionEngine
+import com.noorsalah.app.notifications.AdhanPlayerService
 import com.noorsalah.app.notifications.AdhanScheduler
 import com.noorsalah.app.notifications.NotificationHelper
 import com.noorsalah.app.notifications.WeeklyReflectionScheduler
@@ -61,6 +63,7 @@ data class SalahUiState(
     val duaIndex: Int = 0,
     val currentDua: DuaItem = DuaRepository.duaForDate(),
     val isUpdatingLocation: Boolean = false,
+    val isAdhanPlaying: Boolean = false,
     val accountState: SyncAccountState = SyncAccountState(),
     val statusBannerMessage: String? = null
 )
@@ -96,6 +99,8 @@ class SalahViewModel(application: Application) : AndroidViewModel(application) {
                 buildState(settings, month, dOffset)
             }.combine(isUpdatingLocation) { state, loading ->
                 state.copy(isUpdatingLocation = loading)
+            }.combine(AdhanPlayerService.isPlaying) { state, playing ->
+                state.copy(isAdhanPlaying = playing)
             }.combine(cloudSync.accountState) { state, account ->
                 state.copy(accountState = account)
             }.combine(bannerMessage) { state, msg ->
@@ -236,6 +241,11 @@ class SalahViewModel(application: Application) : AndroidViewModel(application) {
         AdhanScheduler.scheduleUpcomingAdhans(getApplication())
     }
 
+    fun updateAdhanSound(sound: AdhanSound) {
+        repo.updateAdhanSound(sound)
+        showBanner("Adhan sound set to ${sound.displayName}")
+    }
+
     fun toggleWeeklyDigest(enabled: Boolean) {
         repo.setWeeklyDigestEnabled(enabled)
         WeeklyReflectionScheduler.syncSchedule(getApplication())
@@ -332,14 +342,34 @@ class SalahViewModel(application: Application) : AndroidViewModel(application) {
 
     fun sendTestAdhanNotification() {
         val ctx = getApplication<Application>()
+        if (AdhanPlayerService.isPlaying.value) {
+            AdhanPlayerService.stop(ctx)
+            showBanner("Stopped Adhan playback")
+            return
+        }
         val state = _uiState.value
         NotificationHelper.createChannels(ctx)
         if (!NotificationHelper.hasNotificationPermission(ctx)) {
             showBanner("Please allow notifications in Android settings to hear Adhan alerts.")
             return
         }
-        NotificationHelper.showAdhanNotification(ctx, state.nextPrayer, state.nextPrayerTime, state.today)
-        showBanner("Sent test Adhan alert for ${state.nextPrayer.displayName}")
+        NotificationHelper.triggerAdhanAlert(
+            context = ctx,
+            prayer = state.nextPrayer,
+            prayerTime = state.nextPrayerTime,
+            date = state.today,
+            sound = state.settings.adhanSound
+        )
+        val label = if (state.settings.adhanSound.hasFullAdhanAudio) {
+            "Playing ${state.settings.adhanSound.displayName}"
+        } else {
+            "Sent ${state.settings.adhanSound.displayName.lowercase()} for ${state.nextPrayer.displayName}"
+        }
+        showBanner(label)
+    }
+
+    fun stopAdhanPlayback() {
+        AdhanPlayerService.stop(getApplication())
     }
 
     fun sendWeeklyReflectionNow() {

@@ -54,6 +54,27 @@ enum class CalculationMethod(
     }
 }
 
+enum class AdhanSound(
+    val displayName: String,
+    val subtitle: String,
+    val rawResName: String?
+) {
+    MAKKAH("Makkah (Masjid al-Haram)", "Classic Haramain Adhan audio", "adhan_makkah"),
+    MADINAH("Madinah (Masjid an-Nabawi)", "Prophet's Mosque Adhan audio", "adhan_madinah"),
+    AL_AQSA("Al-Aqsa (Jerusalem)", "Masjid al-Aqsa traditional Adhan", "adhan_alaqsa"),
+    EGYPT("Cairo (Egypt)", "Classic Egyptian melodic Adhan", "adhan_egypt"),
+    NASSER_AL_QATAMI("Nasser Al-Qatami", "Melodic contemporary Adhan", "adhan_qatami"),
+    BASIC_NOTIFICATION("Basic Notification", "Standard phone notification chime only", null),
+    SILENT("Silent Banner", "Visual notification only, no sound", null);
+
+    val hasFullAdhanAudio: Boolean get() = rawResName != null
+
+    companion object {
+        fun fromKey(key: String?): AdhanSound =
+            entries.firstOrNull { it.name == key } ?: MAKKAH
+    }
+}
+
 enum class AsrSchool(val displayName: String, val shadowFactor: Int) {
     SHAFI("Standard (Shafi, Maliki, Hanbali)", 1),
     HANAFI("Hanafi", 2);
@@ -138,6 +159,7 @@ data class UserSettings(
     val hasResolvedLocation: Boolean = false,
     val calculationMethod: CalculationMethod = CalculationMethod.ISNA,
     val asrSchool: AsrSchool = AsrSchool.SHAFI,
+    val adhanSound: AdhanSound = AdhanSound.MAKKAH,
     val adhanEnabled: Map<PrayerName, Boolean> = PrayerName.entries.associateWith { true },
     val weeklyDigestEnabled: Boolean = true,
     val weeklyDigestDay: DayOfWeek = DayOfWeek.SUNDAY,

@@ -26,7 +26,7 @@
 ---
 
 ## 🔔 Smart Notifications
-- **Scheduled Adhan Alerts (`AlarmManager`)**: Fires at each enabled Salah time, automatically reschedules after phone reboots or timezone changes, and includes a **Mark Prayed** action directly on the notification.
+- **Real Adhan Audio & Simple Notification Modes (`AlarmManager` + `AdhanPlayerService`)**: Choose from 5 bundled authentic Adhan recordings (**Makkah**, **Madinah**, **Al-Aqsa**, **Cairo**, **Nasser Al-Qatami**) with live in-app preview and **Stop Adhan** / **Mark Prayed** notification controls—or switch to **Basic Notification** (standard chime) or **Silent Banner**. Automatically reschedules after phone reboots or timezone changes.
 - **Weekly Reflection Digest (`WorkManager`)**: Every week, summarizes how many Salah you missed, highlights **what you're doing right**, pinpoints **what to focus on**, and includes **today's Dua**.
 
 ---

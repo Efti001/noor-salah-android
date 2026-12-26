@@ -34,6 +34,7 @@ object BackupSerializer {
             put("hasResolvedLocation", settings.hasResolvedLocation)
             put("calculationMethod", settings.calculationMethod.name)
             put("asrSchool", settings.asrSchool.name)
+            put("adhanSound", settings.adhanSound.name)
             put("weeklyDigestEnabled", settings.weeklyDigestEnabled)
             put("weeklyDigestDay", settings.weeklyDigestDay.value)
             put("weeklyDigestHour", settings.weeklyDigestHour)
@@ -83,6 +84,7 @@ object BackupSerializer {
                 hasResolvedLocation = s.optBoolean("hasResolvedLocation", false),
                 calculationMethod = CalculationMethod.fromKey(s.optString("calculationMethod")),
                 asrSchool = AsrSchool.fromKey(s.optString("asrSchool")),
+                adhanSound = AdhanSound.fromKey(s.optString("adhanSound")),
                 adhanEnabled = adhanMap,
                 weeklyDigestEnabled = s.optBoolean("weeklyDigestEnabled", true),
                 weeklyDigestDay = runCatching { DayOfWeek.of(dayVal) }.getOrDefault(DayOfWeek.SUNDAY),

@@ -15,6 +15,7 @@ import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.SetOptions
+import com.noorsalah.app.data.AdhanSound
 import com.noorsalah.app.data.AsrSchool
 import com.noorsalah.app.data.CalculationMethod
 import com.noorsalah.app.data.PrayerLogRecord
@@ -342,6 +343,7 @@ class CloudSyncManager private constructor(context: Context) {
         "hasResolvedLocation" to s.hasResolvedLocation,
         "calculationMethod" to s.calculationMethod.name,
         "asrSchool" to s.asrSchool.name,
+        "adhanSound" to s.adhanSound.name,
         "adhanEnabled" to s.adhanEnabled.mapKeys { it.key.name },
         "weeklyDigestEnabled" to s.weeklyDigestEnabled,
         "weeklyDigestDay" to s.weeklyDigestDay.value,
@@ -366,6 +368,7 @@ class CloudSyncManager private constructor(context: Context) {
             hasResolvedLocation = doc.getBoolean("hasResolvedLocation") ?: false,
             calculationMethod = CalculationMethod.fromKey(doc.getString("calculationMethod")),
             asrSchool = AsrSchool.fromKey(doc.getString("asrSchool")),
+            adhanSound = AdhanSound.fromKey(doc.getString("adhanSound")),
             adhanEnabled = adhanMap,
             weeklyDigestEnabled = doc.getBoolean("weeklyDigestEnabled") ?: true,
             weeklyDigestDay = runCatching { DayOfWeek.of(dayVal) }.getOrDefault(DayOfWeek.SUNDAY),

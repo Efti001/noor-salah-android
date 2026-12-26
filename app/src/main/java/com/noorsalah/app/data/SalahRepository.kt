@@ -38,6 +38,7 @@ class SalahRepository(context: Context) {
         val hasResolvedLocation = prefs.getBoolean(KEY_HAS_LOC, false)
         val method = CalculationMethod.fromKey(prefs.getString(KEY_CALC_METHOD, CalculationMethod.ISNA.name))
         val school = AsrSchool.fromKey(prefs.getString(KEY_ASR_SCHOOL, AsrSchool.SHAFI.name))
+        val adhanSound = AdhanSound.fromKey(prefs.getString(KEY_ADHAN_SOUND, AdhanSound.MAKKAH.name))
         val adhanMap = PrayerName.entries.associateWith { prayer ->
             prefs.getBoolean("${KEY_ADHAN_PREFIX}${prayer.name}", true)
         }
@@ -56,6 +57,7 @@ class SalahRepository(context: Context) {
             hasResolvedLocation = hasResolvedLocation,
             calculationMethod = method,
             asrSchool = school,
+            adhanSound = adhanSound,
             adhanEnabled = adhanMap,
             weeklyDigestEnabled = weeklyEnabled,
             weeklyDigestDay = weeklyDay,
@@ -123,6 +125,14 @@ class SalahRepository(context: Context) {
         commitSettings()
     }
 
+    fun updateAdhanSound(sound: AdhanSound) {
+        prefs.edit()
+            .putString(KEY_ADHAN_SOUND, sound.name)
+            .putLong(KEY_SETTINGS_UPDATED_AT, System.currentTimeMillis())
+            .apply()
+        commitSettings()
+    }
+
     fun toggleAdhan(prayer: PrayerName) {
         val current = _settings.value.adhanEnabled[prayer] ?: true
         prefs.edit()
@@ -156,6 +166,7 @@ class SalahRepository(context: Context) {
             .putBoolean(KEY_HAS_LOC, remote.hasResolvedLocation)
             .putString(KEY_CALC_METHOD, remote.calculationMethod.name)
             .putString(KEY_ASR_SCHOOL, remote.asrSchool.name)
+            .putString(KEY_ADHAN_SOUND, remote.adhanSound.name)
             .putBoolean(KEY_WEEKLY_ENABLED, remote.weeklyDigestEnabled)
             .putInt(KEY_WEEKLY_DAY, remote.weeklyDigestDay.value)
             .putInt(KEY_WEEKLY_HOUR, remote.weeklyDigestHour)
@@ -222,6 +233,7 @@ class SalahRepository(context: Context) {
         private const val KEY_CALC_METHOD = "calc_method"
         private const val KEY_METHOD_USER_SET = "calc_method_user_set"
         private const val KEY_ASR_SCHOOL = "asr_school"
+        private const val KEY_ADHAN_SOUND = "adhan_sound"
         private const val KEY_ADHAN_PREFIX = "adhan_enabled_"
         private const val KEY_WEEKLY_ENABLED = "weekly_enabled"
         private const val KEY_WEEKLY_DAY = "weekly_day"

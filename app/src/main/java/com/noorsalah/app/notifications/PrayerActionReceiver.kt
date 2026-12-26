@@ -19,6 +19,7 @@ class PrayerActionReceiver : BroadcastReceiver() {
         val notifId = intent.getIntExtra(EXTRA_NOTIF_ID, -1)
 
         SalahRepository.getInstance(context).setPrayerStatus(date, prayer, PrayerStatus.ON_TIME)
+        AdhanPlayerService.stop(context)
         if (notifId != -1) {
             NotificationManagerCompat.from(context).cancel(notifId)
         }

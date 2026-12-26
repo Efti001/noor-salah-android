@@ -1,5 +1,6 @@
 package com.noorsalah.app
 
+import com.noorsalah.app.data.AdhanSound
 import com.noorsalah.app.data.BackupSerializer
 import com.noorsalah.app.data.CalculationMethod
 import com.noorsalah.app.data.PrayerLogRecord
@@ -123,6 +124,7 @@ class EngineUnitTests {
             locationLabel = "Toronto, Canada",
             timeZoneId = "America/Toronto",
             calculationMethod = CalculationMethod.ISNA,
+            adhanSound = AdhanSound.MADINAH,
             settingsUpdatedAt = 5_000L
         )
         val exported = BackupSerializer.exportToJson(settings, merged)
@@ -130,6 +132,7 @@ class EngineUnitTests {
 
         assertEquals(3, parsed.records.size)
         assertEquals("Toronto, Canada", parsed.settings?.locationLabel)
+        assertEquals(AdhanSound.MADINAH, parsed.settings?.adhanSound)
         assertEquals(5_000L, parsed.settings?.settingsUpdatedAt)
     }
 }

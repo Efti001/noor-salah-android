@@ -220,52 +220,13 @@ fun TodayScreen(
                         )
                     }
 
-                    FilledTonalButton(onClick = onTestAdhan) {
-                        Text(
-                            text = if (state.isAdhanPlaying) "Stop Adhan" else "Test Adhan",
-                            style = MaterialTheme.typography.labelMedium
-                        )
-                    }
-                }
-
-                // Active Adhan Sound Selector Pill
-                Surface(
-                    shape = RoundedCornerShape(12.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
-                        .clickable(onClick = onOpenAdhanPicker)
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 12.dp, vertical = 8.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Outlined.VolumeUp,
-                                contentDescription = null,
-                                modifier = Modifier.size(16.dp),
-                                tint = MaterialTheme.colorScheme.primary
-                            )
+                    if (state.isAdhanPlaying) {
+                        FilledTonalButton(onClick = onTestAdhan) {
                             Text(
-                                text = state.settings.adhanSound.displayName,
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.Medium
+                                text = "Stop Adhan",
+                                style = MaterialTheme.typography.labelMedium
                             )
                         }
-                        Text(
-                            text = "Change",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.primary,
-                            fontWeight = FontWeight.SemiBold
-                        )
                     }
                 }
 
@@ -402,6 +363,7 @@ fun TodayScreen(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
                     .padding(horizontal = 20.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
@@ -432,6 +394,22 @@ fun TodayScreen(
                         )
                     }
                     Text("Change", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                }
+
+                FilledTonalButton(
+                    onClick = onTestAdhan,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.VolumeUp,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = if (state.isAdhanPlaying) "Stop Adhan" else "Test Adhan",
+                        style = MaterialTheme.typography.labelMedium
+                    )
                 }
 
                 HorizontalDivider()

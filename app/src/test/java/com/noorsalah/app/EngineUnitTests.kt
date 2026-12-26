@@ -14,6 +14,7 @@ import com.noorsalah.app.sensors.LocationHelper
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDate
@@ -151,5 +152,24 @@ class EngineUnitTests {
         assertTrue(PrayerTimeCalculator.isFuturePrayer(today, LocalTime.of(16, 35), today, now))
         // Any future date is blocked
         assertTrue(PrayerTimeCalculator.isFuturePrayer(today.plusDays(1), LocalTime.of(5, 30), today, now))
+    }
+
+    @Test
+    fun currentPrayerTracksActiveWindowThroughoutTheDay() {
+        val date = LocalDate.of(2026, 12, 24)
+        val times = PrayerTimeCalculator.calculate(
+            date = date,
+            latitude = 40.7128,
+            longitude = -74.0060,
+            zoneId = ZoneId.of("America/New_York"),
+            method = CalculationMethod.ISNA
+        )
+
+        assertNull(PrayerTimeCalculator.currentPrayer(times, times.fajr.minusMinutes(10)))
+        assertEquals(PrayerName.FAJR, PrayerTimeCalculator.currentPrayer(times, times.fajr))
+        assertEquals(PrayerName.DHUHR, PrayerTimeCalculator.currentPrayer(times, times.dhuhr.plusMinutes(30)))
+        assertEquals(PrayerName.ASR, PrayerTimeCalculator.currentPrayer(times, times.asr.plusMinutes(5)))
+        assertEquals(PrayerName.MAGHRIB, PrayerTimeCalculator.currentPrayer(times, times.maghrib.plusMinutes(5)))
+        assertEquals(PrayerName.ISHA, PrayerTimeCalculator.currentPrayer(times, times.isha.plusMinutes(30)))
     }
 }

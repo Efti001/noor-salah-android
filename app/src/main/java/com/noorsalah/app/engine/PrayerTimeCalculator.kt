@@ -42,6 +42,14 @@ object PrayerTimeCalculator {
         }
     }
 
+    /**
+     * Returns the currently active prayer window (most recent prayer whose start time <= [now]),
+     * or null if [now] is before today's Fajr.
+     */
+    fun currentPrayer(times: DailyPrayerTimes, now: LocalTime): PrayerName? {
+        return times.orderedEntries().lastOrNull { (_, time) -> !now.isBefore(time) }?.first
+    }
+
     fun calculate(
         date: LocalDate,
         latitude: Double,

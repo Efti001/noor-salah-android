@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">Noor Salah</string>
+    <string name="widget_name">Noor Salah — Daily Times</string>
+    <string name="widget_description">Glance at today\'s Salah times and tick off the current prayer right from your home screen.</string>
 </resources>

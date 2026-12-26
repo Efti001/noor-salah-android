@@ -1,0 +1,12 @@
+<resources>
+    <color name="widget_bg">#161F1B</color>
+    <color name="widget_stroke">#2C3C34</color>
+    <color name="widget_tile_bg">#202D27</color>
+    <color name="widget_tile_active_bg">#123C29</color>
+    <color name="widget_text_primary">#E7EFEA</color>
+    <color name="widget_text_secondary">#9FB2A7</color>
+    <color name="widget_accent">#4CC38A</color>
+    <color name="widget_accent_text">#042617</color>
+    <color name="widget_late">#E3AB3D</color>
+    <color name="widget_missed">#E06C6C</color>
+</resources>

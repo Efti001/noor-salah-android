@@ -48,6 +48,20 @@
             android:exported="false" />
 
         <receiver
+            android:name=".widget.SalahWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.noorsalah.app.widget.ACTION_QUICK_TICK" />
+                <action android:name="com.noorsalah.app.widget.ACTION_TOGGLE_PRAYER" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/salah_widget_info" />
+        </receiver>
+
+        <receiver
             android:name=".notifications.BootRescheduleReceiver"
             android:exported="true">
             <intent-filter>

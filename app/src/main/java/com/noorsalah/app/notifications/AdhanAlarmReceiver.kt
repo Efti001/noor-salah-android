@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import com.noorsalah.app.data.PrayerName
 import com.noorsalah.app.data.SalahRepository
+import com.noorsalah.app.widget.SalahWidgetProvider
 import java.time.LocalDate
 import java.time.LocalTime
 
@@ -26,8 +27,9 @@ class AdhanAlarmReceiver : BroadcastReceiver() {
             sound = selectedSound
         )
 
-        // Immediately schedule the next occurrence (tomorrow)
+        // Immediately schedule the next occurrence (tomorrow) and refresh home widgets
         AdhanScheduler.scheduleUpcomingAdhans(context)
+        SalahWidgetProvider.refreshAllWidgets(context)
     }
 
     companion object {

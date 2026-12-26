@@ -1,6 +1,7 @@
 package com.noorsalah.app.data
 
 import android.content.Context
+import com.noorsalah.app.widget.SalahWidgetProvider
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -69,6 +70,7 @@ class SalahRepository(context: Context) {
     private fun commitSettings(notifySync: Boolean = true) {
         val fresh = loadSettings()
         _settings.value = fresh
+        SalahWidgetProvider.refreshAllWidgets(appContext)
         if (notifySync) {
             onLocalSettingsWritten?.invoke(fresh)
         }
@@ -183,6 +185,7 @@ class SalahRepository(context: Context) {
     fun setPrayerStatus(date: LocalDate, prayer: PrayerName, status: PrayerStatus) {
         val record = db.upsertPrayerStatus(date, prayer, status)
         _logRevision.value = _logRevision.value + 1
+        SalahWidgetProvider.refreshAllWidgets(appContext)
         onLocalLogWritten?.invoke(record)
     }
 
@@ -196,6 +199,7 @@ class SalahRepository(context: Context) {
         val applied = db.mergeRecords(records)
         if (applied > 0) {
             _logRevision.value = _logRevision.value + 1
+            SalahWidgetProvider.refreshAllWidgets(appContext)
         }
         return applied
     }

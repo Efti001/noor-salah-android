@@ -21,6 +21,7 @@
 | **Today** | Live location-based prayer times (GPS, city/ZIP search, or offline presets), next-Adhan countdown, one-tap daily Salah checklist (`On time`, `Late`, `Missed`), per-prayer Adhan toggles, and a rotating **Dua for Today** card. |
 | **Qibla** | Great-circle bearing & distance to the Kaaba in Makkah with a live rotating compass dial (`TYPE_ROTATION_VECTOR` + accelerometer/magnetometer fallback) and subtle haptic pulse when aligned within ±5°. |
 | **Tracker** | Interactive **Weekly** 7×5 prayer grid, **Monthly** calendar heatmap where tapping any date reveals and edits that day's 5 prayers & exact times, per-prayer consistency bars, and a **Weekly Reflection** digest. |
+| **Home Widget** | Resizable 4×2 Android home screen widget showing all 5 daily Salah times, active prayer highlight, a 1-tap **Tick Current Prayer** button, and direct tap-to-log on each prayer tile (automatically synced with SQLite & Google Cloud Sync). |
 | **Sync & Migration** | **Sign in with Google** (Credential Manager + Firebase Auth + Cloud Firestore) for real-time cross-device sync and automatic phone migration, plus offline **Export / Import `.json`** backup files. |
 
 ---
